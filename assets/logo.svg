@@ -40,7 +40,7 @@
     <rect width="512" height="512" fill="url(#scan)"/>
     <rect width="512" height="250" fill="url(#sheen)"/>
 
-    <!-- rabbit-ear antennas + OTA signal -->
+    <!-- rabbit-ear antennas and OTA signal -->
     <g stroke-linecap="round">
       <path d="M250 234 L198 150" stroke="#b9c8e6" stroke-width="7"/>
       <path d="M262 234 L328 150" stroke="#b9c8e6" stroke-width="7"/>

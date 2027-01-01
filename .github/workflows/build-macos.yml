@@ -17,33 +17,25 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-
-      - uses: dtolnay/rust-toolchain@stable
-
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri
+          node-version: 24
+          cache: npm
 
       - run: npm ci
 
       - name: Build app bundles
-        run: npm run tauri build
+        run: npm run dist
 
       - uses: actions/upload-artifact@v4
         with:
           name: hdhr-mpv-macos
-          if-no-files-found: warn
+          if-no-files-found: error
           path: |
-            src-tauri/target/release/bundle/dmg/*.dmg
-            src-tauri/target/release/bundle/macos/*.app
+            release/*.dmg
 
-      # Attach the bundles to the GitHub Release that triggered this run, so they
-      # show up under the release's Assets (workflow artifacts above are only
-      # reachable from the Actions run, not the Releases tab).
+      # workflow artifacts do not show on the Releases tab
       - name: Attach bundles to release
         if: github.event_name == 'release'
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            src-tauri/target/release/bundle/dmg/*.dmg
+            release/*.dmg

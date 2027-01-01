@@ -1,26 +1,39 @@
 {
   "name": "hdhr-mpv",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.1.0",
+  "description": "Over-the-air live TV for HDHomeRun, played through mpv",
+  "homepage": "https://github.com/Seshpenguin/hdhr-mpv",
+  "author": {
+    "name": "Seshpenguin",
+    "email": "Seshpenguin@users.noreply.github.com"
+  },
+  "license": "GPL-3.0-only",
   "type": "module",
+  "main": "dist-electron/main.cjs",
+  "desktopName": "hdhr-mpv.desktop",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc && vite build",
-    "preview": "vite preview",
-    "tauri": "tauri"
+    "dev": "npm run build:native && node scripts/dev.mjs",
+    "build": "npm run typecheck && npm run build:native && vite build && node scripts/electron-build.mjs",
+    "build:native": "node-gyp configure build -C native",
+    "typecheck": "tsc && tsc -p electron",
+    "start": "npm run build && electron .",
+    "dist": "npm run build && electron-builder --publish never"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2",
-    "@tauri-apps/plugin-opener": "^2",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.1",
-    "@tauri-apps/cli": "^2",
+    "@types/node": "^22.20.8",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^4.6.0",
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "node-gyp": "^13.2.0",
     "sharp": "^0.35.2",
     "tailwindcss": "^4.3.1",
     "typescript": "~5.8.3",

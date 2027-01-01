@@ -3,7 +3,7 @@
 </p>
 
 A lean, cross-platform 10-foot live-TV experience for **HDHomeRun** network
-tuners — built with **Tauri 2**, **React**, and **Tailwind**, with playback
+tuners — built with **Electron**, **React**, and **Tailwind**, with playback
 handed off to **mpv** for reference-quality video.
 
 Inspired by Windows Media Center and TiVo: browse a live channel guide from the
@@ -39,28 +39,33 @@ Selecting a channel launches mpv with:
 ## How it works
 
 - **Discovery** — SiliconDust's **libhdhomerun** (vendored as a git submodule,
-  compiled and linked through the `hdhomerun-sys` FFI crate), with the cloud
+  compiled into a small Node-API addon under `native/`), with the cloud
   lookup and `hdhomerun.local` as fallbacks, plus manual IP entry.
 - **Lineup** — channels read from the device's `lineup.json`.
 - **Guide** — now/next program data, artwork and synopses from the SiliconDust
   guide API (`DeviceAuth` from `discover.json`).
-- **Playback** — the Rust backend spawns `mpv` with the curated pipeline.
+- **Playback** — the main process spawns `mpv` with the curated pipeline.
 
-All network and process work lives in Rust (`src-tauri/src/`); the React UI only
-calls a handful of typed commands.
+All network and process work lives in Electron's main process (`electron/`); the
+React UI runs sandboxed and only calls a handful of typed commands.
 
 ## Develop
 
 ```bash
+git submodule update --init --recursive
 npm install
-npm run tauri dev      # desktop app with live reload
-npm run tauri build    # production bundle
+npm run dev      # desktop app with live reload
+npm start        # production build without an installer
+npm run dist     # installers for the current OS
 ```
 
 ### Requirements
 
 - [mpv](https://mpv.io) on `PATH` (or set `MPV_PATH`)
-- Rust + Node
+- Node 24+
+- A C toolchain and Python 3 for
+  [node-gyp](https://github.com/nodejs/node-gyp#installation) (GCC or Clang,
+  Xcode command-line tools, or Visual Studio Build Tools)
 - An HDHomeRun tuner on the same network
 
 ## Keyboard
@@ -77,7 +82,7 @@ npm run tauri build    # production bundle
 ```
 src/
   App.tsx              state machine: scan → connect → ready
-  api.ts               typed Tauri command bindings
+  api.ts               typed bindings to the main process
   lib.ts               time / guide-merge / formatting helpers
   settings.ts          mpv pipeline toggles + arg builder (persisted)
   components/
@@ -88,26 +93,26 @@ src/
     Signal.tsx         live tuner signal meters
     Settings.tsx       device info + scan + mpv toggles
     ScanModal.tsx      channel-scan progress
-hdhomerun-sys/         FFI crate: cc-builds libhdhomerun + bindgen bindings
+electron/
+  main.ts              window + command dispatch
+  preload.ts           the one bridge exposed to the UI
+  ipc.ts               command contract shared with src/api.ts
+  hdhomerun.ts         discovery + HTTP lineup, guide, scan
+  libhdhomerun.ts      typed wrapper over the native addon
+  mpv.ts               mpv launch
+native/
+  addon.c              Node-API bridge to libhdhomerun
+  binding.gyp          node-gyp build
   libhdhomerun/        git submodule (SiliconDust, LGPL-2.1)
-src-tauri/src/
-  lib.rs               Tauri commands
-  hdhomerun.rs         discovery (libhdhomerun) + HTTP lineup, guide, scan
-  libhh.rs             safe wrapper over libhdhomerun (discovery, tuner status)
-  mpv.rs               mpv launch
+scripts/               dev runner + main-process bundling
+electron-builder.yml   installer configuration
 ```
 
 ## Credits & licensing
 
 Device discovery and tuner control are powered by SiliconDust's
 [libhdhomerun](https://github.com/Silicondust/libhdhomerun), vendored as a git
-submodule under `hdhomerun-sys/libhdhomerun` and licensed under the **LGPL-2.1**.
-It is compiled from source and linked via the `hdhomerun-sys` crate; because the
+submodule under `native/libhdhomerun` and licensed under the **LGPL-2.1**.
+It is compiled from source and linked into the addon in `native/`; because the
 full source is vendored, the result stays relinkable per the LGPL. The channel
 lineup and guide use SiliconDust's HTTP/cloud APIs (not part of the library).
-
-To fetch the submodule after cloning:
-
-```bash
-git submodule update --init --recursive
-```
