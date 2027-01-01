@@ -1,0 +1,38 @@
+appId: com.hdhrmpv.app
+productName: HDHR MPV
+directories:
+  output: release
+artifactName: hdhr-mpv-${version}-${os}-${arch}.${ext}
+
+# Vite and esbuild bundle all dependencies
+files:
+  - dist/**
+  - dist-electron/**
+  - assets/logo-512.png
+  - package.json
+  - "!node_modules/**"
+# the OS cannot load addons from an asar archive
+asarUnpack:
+  - "**/*.node"
+# `npm run build:native` builds the addon
+npmRebuild: false
+
+publish: null
+
+linux:
+  syncDesktopName: true
+  target: [AppImage, deb, rpm]
+  category: AudioVideo
+  synopsis: Live TV for HDHomeRun, played through mpv
+deb:
+  recommends: [mpv]
+mac:
+  target: [dmg]
+  category: public.app-category.video
+  # Apple silicon requires an ad-hoc signature
+  identity: "-"
+  hardenedRuntime: false
+  extendInfo:
+    NSLocalNetworkUsageDescription: HDHR MPV looks for HDHomeRun tuners on your local network.
+win:
+  target: [nsis, msi]

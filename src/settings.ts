@@ -18,8 +18,6 @@ export const DEFAULT_SETTINGS: MpvSettings = {
   hwdec: "auto-copy",
 };
 
-/// Assemble the mpv command line from the user's toggles. Defaults reproduce the
-/// curated reference pipeline; each switch maps to one stage.
 export const mpvArgs = (s: MpvSettings): string[] => {
   const args: string[] = [];
   if (s.deinterlace) args.push("--vf=bwdif=mode=send_field:parity=tff");

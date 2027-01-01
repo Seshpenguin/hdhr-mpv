@@ -1,24 +1,27 @@
-import { invoke } from "@tauri-apps/api/core";
-import type { Channel, Device, GuideChannel, ScanStatus, TunerStatus } from "./types";
+import type { Bridge, Commands } from "../electron/ipc";
 
-export const discoverDevices = () => invoke<Device[]>("discover_devices");
+declare global {
+  interface Window {
+    /** set by electron/preload.ts */
+    hdhr: Bridge;
+  }
+}
 
-export const connectDevice = (ip: string) => invoke<Device>("connect_device", { ip });
+// throws a string for direct display
+const command =
+  <K extends keyof Commands>(name: K) =>
+  async (...args: Parameters<Commands[K]>): Promise<Awaited<ReturnType<Commands[K]>>> => {
+    const reply = await window.hdhr.invoke(name, args);
+    if (!reply.ok) throw reply.error;
+    return reply.value as Awaited<ReturnType<Commands[K]>>;
+  };
 
-export const getLineup = (lineupUrl: string) => invoke<Channel[]>("get_lineup", { lineupUrl });
-
-export const getGuide = (deviceAuth: string) =>
-  invoke<GuideChannel[]>("get_guide", { deviceAuth });
-
-export const startScan = (ip: string, source: string) =>
-  invoke<void>("start_scan", { ip, source });
-
-export const abortScan = (ip: string) => invoke<void>("abort_scan", { ip });
-
-export const scanStatus = (ip: string) => invoke<ScanStatus>("scan_status", { ip });
-
-export const tunerStatus = (ip: string, count: number) =>
-  invoke<TunerStatus[]>("tuner_status", { ip, count });
-
-export const playChannel = (url: string, title: string, args: string[]) =>
-  invoke<void>("play_channel", { url, title, args });
+export const discoverDevices = command("discover_devices");
+export const connectDevice = command("connect_device");
+export const getLineup = command("get_lineup");
+export const getGuide = command("get_guide");
+export const startScan = command("start_scan");
+export const abortScan = command("abort_scan");
+export const scanStatus = command("scan_status");
+export const tunerStatus = command("tuner_status");
+export const playChannel = command("play_channel");
