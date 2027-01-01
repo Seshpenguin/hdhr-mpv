@@ -20,7 +20,7 @@ export const DEFAULT_SETTINGS: MpvSettings = {
 
 export const mpvArgs = (s: MpvSettings): string[] => {
   const args: string[] = [];
-  if (s.deinterlace) args.push("--vf=bwdif=mode=send_field:parity=tff");
+  if (s.deinterlace) args.push("--vf=bwdif=mode=send_field:parity=tff:deint=interlaced");
   if (s.deband) args.push("--deband=yes", "--deband-iterations=2", "--deband-grain=24");
   if (s.upscale)
     args.push(

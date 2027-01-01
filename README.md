@@ -28,7 +28,7 @@ A remote-style tab bar (←/→ or keys 1–4) switches between:
 Selecting a channel launches mpv with:
 
 ```
---vf=bwdif=mode=send_field:parity=tff   # BWDIF field-doubling deinterlace → 60p
+--vf=bwdif=mode=send_field:parity=tff:deint=interlaced   # BWDIF 1080i → 60p with progressive frames untouched
 --deband=yes --deband-iterations=2 --deband-grain=24
 --scale=ewa_lanczossharp --cscale=ewa_lanczossharp --dscale=mitchell
 --sigmoid-upscaling=yes
